@@ -1405,6 +1405,7 @@ export const cases = [
         host.id = 'adw-resize-probe';
         document.body.append(host);
         return JSON.stringify(['.left-sidebar-resizer', '.resizer', '.extensions__pdf-resizer'].map((s) => {
+          host.querySelector(s).style.transition = 'none'; // Logseq's 300ms delay + 300ms fade
           const b = host.querySelector(s).getBoundingClientRect();
           return { s, x: b.x + b.width / 2, y: 150 };
         }));
@@ -1412,11 +1413,16 @@ export const cases = [
       try {
         for (const { s, x, y } of states) {
           const read = async () => {
-            await new Promise((r) => setTimeout(r, 750)); // Logseq's 300ms delay + 300ms fade
+            await new Promise((r) => setTimeout(r, 50));
             return cdp.evaluateJson(`(() => { const e = document.querySelector('#adw-resize-probe ${s}'); const c = getComputedStyle(e); return JSON.stringify({ hover: e.matches(':hover'), bg: c.backgroundColor, cursor: c.cursor }); })()`);
           };
-          await cdp.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-          const hovered = await read();
+          // The desktop's own mouse can move the pointer away while the window
+          // is under it, so aim again until a reading was taken on the handle.
+          let hovered;
+          for (let i = 0; i < 10 && !hovered?.hover; i++) {
+            await cdp.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+            hovered = await read();
+          }
           assert.ok(hovered.hover, `the pointer is on ${s}`);
           assert.equal(hovered.bg, 'rgba(0, 0, 0, 0)', `${s} draws a line on hover`);
           assert.equal(hovered.cursor, 'col-resize', `${s} keeps the resize pointer`);
