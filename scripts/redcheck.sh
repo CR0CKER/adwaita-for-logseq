@@ -599,6 +599,20 @@ PY2
 expect_red "keyboard-highlighted menu item teal or invisible on 2.x" \
   tests/static/menu-highlight.test.mjs "$t"
 
+# 42. Logseq's line on the edges you drag to resize the sidebars and the PDF pane.
+t="$(scratch_tree resize-line)"
+python3 - "$t" <<'PY2'
+import sys, pathlib, re
+p = pathlib.Path(sys.argv[1], 'src/css/30-structure.css')
+s = p.read_text()
+new, n = re.subn(r"html\[data-theme\] \.cp__sidebar-left-layout \.left-sidebar-resizer[^{]*\{[^}]*\}\n", "", s, count=1)
+assert n == 1, 'resize handle rule not found — update this mutation'
+p.write_text(new)
+PY2
+(cd "$t" && node build.mjs >/dev/null 2>&1)
+expect_red "a line on the sidebar's edge while pointing at it" \
+  tests/static/sidebar.test.mjs "$t"
+
 echo
 printf '%s\n' "-----------------------------------------------"
 printf 'red as expected: %d   failed to detect: %d\n' "$pass" "$fail"

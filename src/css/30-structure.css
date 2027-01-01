@@ -630,6 +630,15 @@ html[data-theme] .cp__right-sidebar {
   box-shadow: inset 1px 0 var(--adw-sidebar-divider);
 }
 
+/* Resizing a sidebar or the PDF pane shows only the resize pointer, as in GNOME.
+   Logseq fills its 3px handles with --primary on hover, drag and click. Keyboard
+   focus keeps that fill: it has no pointer to show where it is. */
+html[data-theme] .cp__sidebar-left-layout .left-sidebar-resizer:not(:focus-visible),
+html[data-theme] .cp__right-sidebar .resizer:not(:focus-visible),
+html[data-theme] .extensions__pdf-resizer:not(:focus-visible) {
+  background-color: transparent;
+}
+
 /* --------------------------------------------------------------------------
    6. Widgets — buttons, entries, menus, dialogs
    -------------------------------------------------------------------------- */

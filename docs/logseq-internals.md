@@ -120,6 +120,10 @@ Recorded so a later sweep does not re-litigate the cleared ones.
   absolutely positioned children, not `#head`.
 - `.l` is always `min-width: var(--ls-left-sidebar-width)` (246px by default; users can
   resize it), open or closed.
+- The resize handles are 3px strips: `.left-sidebar-resizer`, `.cp__right-sidebar .resizer`
+  and `.extensions__pdf-resizer`, the same classes in OG and 2.x. Logseq fills them with
+  `hsl(var(--primary)/.9)` after 300ms on hover, `:focus`, `:active`, `.is-active`, and
+  `.is-resizing` on the left sidebar. The theme clears that fill.
 - Logseq docks the left sidebar only at `min-width: 640px`. Narrower, it becomes a wider
   overlay (415px at 560px) and any "docked" placement lands on top of it.
 - `.ls-left-sidebar-open` sits on `<main>`: `main.theme-inner` in OG, a plain `main` in

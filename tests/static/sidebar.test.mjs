@@ -118,3 +118,14 @@ test('the sidebar background variable is re-pinned where Logseq 2.x shadows it',
   );
   assert.ok(pinned, '--left-sidebar-bg-color must be pinned to --adw-sidebar-bg on main.theme-container-inner');
 });
+
+test('resizing a sidebar or the PDF pane shows no line, only the resize pointer', () => {
+  // Logseq fills its 3px handles with --primary on hover, focus and drag.
+  // GNOME's panes change nothing but the pointer. Keyboard focus keeps the fill:
+  // it has no pointer to show where it is.
+  const rule = rules(css).find(({ selector }) => selector.includes('.left-sidebar-resizer'));
+  assert.ok(rule, 'no rule clears the resize handles');
+  assert.match(rule.body, /background-color:\s*transparent/);
+  for (const handle of ['.cp__sidebar-left-layout .left-sidebar-resizer', '.cp__right-sidebar .resizer', '.extensions__pdf-resizer'])
+    assert.ok(rule.selector.includes(`${handle}:not(:focus-visible)`), `${handle} keeps Logseq's line`);
+});

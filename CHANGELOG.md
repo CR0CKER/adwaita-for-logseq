@@ -5,6 +5,11 @@ All notable changes to this project are documented here, in
 
 ## [Unreleased]
 
+### Fixed
+
+- Pointing at or dragging the edge of a sidebar or the PDF pane no longer draws a line
+  there, only the resize pointer shows, as in GNOME's own apps.
+
 ## [0.3.3] - 2026-10-25
 
 ### Fixed
